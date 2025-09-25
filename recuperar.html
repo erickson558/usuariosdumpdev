@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <title>Recuperar Contraseña</title>
+  <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/estilo.css">
+  <!-- Reglas adicionales para el toggle dentro del input sin afectar el estilo original -->
+  <style>
+    .password-container {
+      position: relative;
+      width: 100%;
+    }
+    .password-container input {
+      width: 100%;
+      padding-right: 70px; /* Ajusta el valor según necesites */
+      box-sizing: border-box;
+    }
+    .toggle-password {
+      position: absolute;
+      right: 10px;
+      top: 50%;
+      transform: translateY(-50%);
+      cursor: pointer;
+      color: #007BFF;
+      font-size: 0.9em;
+      user-select: none;
+    }
+  </style>
+  <script>
+    // Forzar modo oscuro siempre
+    (function() {
+      document.documentElement.classList.add('dark-mode');
+      localStorage.setItem('darkMode', 'true');
+    })();
+
+    // Mostrar mensaje emergente
+    function showAlert(message, type) {
+      const alertDiv = document.createElement('div');
+      alertDiv.className = `alert ${type}`;
+      alertDiv.textContent = message;
+      document.body.appendChild(alertDiv);
+
+      setTimeout(() => {
+        alertDiv.remove();
+      }, 5000); // Desvanecer después de 5 segundos
+    }
+
+    // Verificar si hay un mensaje de éxito o error en la URL
+    window.onload = function() {
+      const urlParams = new URLSearchParams(window.location.search);
+      const successMessage = urlParams.get('success');
+      const errorMessage = urlParams.get('error');
+
+      if (successMessage) {
+        showAlert(successMessage, 'success');
+        setTimeout(() => {
+          window.location.href = "index.php"; // Redirige automáticamente después de éxito
+        }, 3000);
+      }
+      if (errorMessage) {
+        showAlert(errorMessage, 'error');
+      }
+    };
+
+    // Función para alternar el tipo del input de contraseña
+    function togglePassword(inputId, toggleId) {
+      const input = document.getElementById(inputId);
+      const toggleElem = document.getElementById(toggleId);
+      if (input.type === "password") {
+        input.type = "text";
+        toggleElem.textContent = "Ocultar";
+      } else {
+        input.type = "password";
+        toggleElem.textContent = "Mostrar";
+      }
+    }
+  </script>
+</head>
+<body>
+  <div style="position: absolute; top: 10px; left: 10px;">
+    <button onclick="window.location.href='index.php'" class="register">Regresar al Inicio</button>
+  </div>
+
+  <h1>Recuperación de Contraseña</h1>
+  <form name="recovery" method="post" action="update_password.php" onsubmit="return validateForm()">          
+    <div class="form_row">
+      <label class="contact"><strong>Usuario:</strong></label>
+      <!-- Se aplica la transformación a minúsculas -->
+      <input type="text" name="user" class="contact_input" required style="text-transform: lowercase;" oninput="this.value = this.value.toLowerCase();" />
+    </div>  
+
+    <div class="form_row">
+      <label class="contact"><strong>Nueva Contraseña:</strong></label>
+      <div class="password-container">
+        <input type="password" name="new_pass" id="new_pass" class="contact_input" required 
+               pattern=".{8,}" title="Mínimo 8 caracteres">
+        <span class="toggle-password" id="toggleNewPass" onclick="togglePassword('new_pass', 'toggleNewPass')">Mostrar</span>
+      </div>
+    </div>
+
+    <div class="form_row">
+      <label class="contact"><strong>Confirmar Contraseña:</strong></label>
+      <div class="password-container">
+        <input type="password" name="confirm_pass" id="confirm_pass" class="contact_input" required>
+        <span class="toggle-password" id="toggleConfirmPass" onclick="togglePassword('confirm_pass', 'toggleConfirmPass')">Mostrar</span>
+      </div>
+    </div>
+
+    <div class="form_row">
+      <div id="error-message" class="error-message"></div>
+      <input type="submit" class="register" value="Actualizar Contraseña">
+    </div>
+  </form>
+</body>
+</html>
